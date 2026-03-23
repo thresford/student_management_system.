@@ -1,0 +1,72 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-tasks"></i> Registration Queue</h5>
+            <span class="badge bg-light text-dark">{{ queue_size }} pending</span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if queue_items %}
+            <p class="text-muted mb-2">These students are saved but not yet shown under &ldquo;Recently Registered&rdquo; until you confirm below (FIFO).</p>
+            <p class="text-muted">Confirm before processing queued registrations.</p>
+
+            <div class="table-responsive mb-3">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Program</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in queue_items %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.get_program_display }}</td>
+                            <td>{{ student.get_year_display }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <form method="POST" class="row g-3 align-items-center">
+                {% csrf_token %}
+                <div class="col-md-4">
+                    <select name="action" class="form-select">
+                        <option value="next">Process Next Student</option>
+                        <option value="all">Process All Students</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="confirm_process" name="confirm_process">
+                        <label class="form-check-label" for="confirm_process">
+                            I confirm queue processing
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Confirm and Process
+                    </button>
+                </div>
+            </form>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                <p class="mb-1">No pending students in the queue.</p>
+                <small class="text-muted">Add students first to create queue entries.</small>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
